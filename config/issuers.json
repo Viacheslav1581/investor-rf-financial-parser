@@ -1,3 +1,4 @@
+
 {
   "issuers": [
     {
@@ -6,7 +7,8 @@
       "sector": "bank",
       "standard": "IFRS",
       "source": "Интерфакс — Центр раскрытия корпоративной информации",
-      "source_url": "https://www.e-disclosure.ru/portal/files.aspx?id=1210&type=4"
+      "source_url": "https://www.e-disclosure.ru/portal/files.aspx?id=1210&type=4",
+      "fallback_url": "https://www.vtb.ru/ir/statements/results/"
     },
     {
       "ticker": "GAZP",
