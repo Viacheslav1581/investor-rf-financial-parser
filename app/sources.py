@@ -7,13 +7,12 @@ from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
-
+import certifi
 USER_AGENT = (
     "Mozilla/5.0 (compatible; InvestorRF-FinancialParser/0.2; "
     "+https://github.com/Viacheslav1581/investor-rf-financial-parser)"
 )
 TIMEOUT_SECONDS = 30
-
 
 def _clean(value: str) -> str:
     return re.sub(r"\s+", " ", value or "").strip()
@@ -28,6 +27,7 @@ def _get_page(url: str):
             "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8",
         },
         timeout=TIMEOUT_SECONDS,
+   verify=certifi.where(),
     )
     response.raise_for_status()
 
