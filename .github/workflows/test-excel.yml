@@ -1,0 +1,31 @@
+name: Test VTB Excel download
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-excel:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Test Excel download and reading
+        run: python app/test_excel.py
+
+      - name: Save test Excel
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vtb-excel-test
+          path: output/
+          if-no-files-found: ignore
