@@ -18,7 +18,18 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Diagnose VTB SSL certificate
+        run: |
+          echo "=== OpenSSL version ==="
+          openssl version
 
+          echo "=== VTB certificate chain ==="
+          openssl s_client \
+            -connect www.vtb.com:443 \
+            -servername www.vtb.com \
+            -showcerts \
+            </dev/null 2>&1 |
+            grep -E 'Certificate chain|^[[:space:]]*[0-9]+ s:|^[[:space:]]*i:|subject=|issuer=|Verify return code:|Verification error:'
       - name: Test Excel download and reading
         run: python app/test_excel.py
 
