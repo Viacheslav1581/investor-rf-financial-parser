@@ -18,24 +18,26 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+
       - name: Diagnose VTB SSL certificate
         run: |
           echo "=== OpenSSL version ==="
           openssl version
-
           echo "=== VTB certificate chain ==="
           openssl s_client \
             -connect www.vtb.com:443 \
             -servername www.vtb.com \
             -showcerts \
             </dev/null 2>&1 |
-            grep -E 'Certificate chain|^[[:space:]]*[0-9]+ s:|^[[:space:]]*i:|subject=|issuer=|Verify return code:|Verification error:'
-            - name: Add Russian Trusted Root CA
+            grep -E 'Certificate chain|^[[:space:]]*[0-9]+ s:|^[[:space:]]*i:|subject=|issuer=|Verify return code:|Verification error:' || true
+
+      - name: Add Russian Trusted Root CA
         run: |
           CERTIFI_BUNDLE=$(python -c "import certifi; print(certifi.where())")
           cat "$CERTIFI_BUNDLE" certs/russian_trusted_root_ca_pem.crt > "$RUNNER_TEMP/ca-bundle.pem"
           echo "REQUESTS_CA_BUNDLE=$RUNNER_TEMP/ca-bundle.pem" >> "$GITHUB_ENV"
           echo "SSL_CERT_FILE=$RUNNER_TEMP/ca-bundle.pem" >> "$GITHUB_ENV"
+
       - name: Test Excel download and reading
         run: python app/test_excel.py
 
