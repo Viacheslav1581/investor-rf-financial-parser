@@ -20,7 +20,11 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
-
+      - name: Check SSL certificates
+        run: |
+          python -c "import ssl; print(ssl.get_default_verify_paths())"
+          python -c "import certifi; print(certifi.where())"
+          python -c "import requests; print(requests.certs.where())"
       - name: Discover financial reports
         run: python app/main.py
 
