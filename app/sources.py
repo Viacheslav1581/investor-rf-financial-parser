@@ -27,7 +27,7 @@ def _get_page(url: str):
             "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8",
         },
         timeout=TIMEOUT_SECONDS,
-   verify=certifi.where(),
+        verify=certifi.where(),
     )
     response.raise_for_status()
 
@@ -83,6 +83,7 @@ def _find_interfax(issuer: dict) -> dict:
     }
 
 
+
 def _find_vtb_fallback(issuer: dict) -> dict:
     page_url = issuer["fallback_url"]
     soup = _get_page(page_url)
@@ -92,11 +93,21 @@ def _find_vtb_fallback(issuer: dict) -> dict:
         label = _clean(anchor.get_text(" ", strip=True))
         normalized = label.lower()
 
-        if "мсфо" not in normalized:
+        # Ищем документы по МСФО на английском языке
+        if "ifrs" not in normalized:
             continue
-        if "финансовая отчетность" not in normalized:
+
+        if "result" not in normalized and "financial statement" not in normalized:
             continue
-        if "презентация" in normalized or "пресс-релиз" in normalized:
+
+        # Исключаем презентации и пресс-релизы
+        excluded = (
+            "presentation",
+            "press release",
+            "webcast",
+            "transcript",
+        )
+        if any(word in normalized for word in excluded):
             continue
 
         document_url = urljoin(page_url, anchor["href"].strip())
@@ -109,8 +120,8 @@ def _find_vtb_fallback(issuer: dict) -> dict:
 
     if not candidates:
         raise RuntimeError(
-            "На резервной странице ВТБ не найдена ссылка "
-            "с названием финансовой отчетности по МСФО"
+            "На официальной странице ВТБ "
+            "не найдена ссылка на финансовую отчетность IFRS"
         )
 
     latest = candidates[0]
@@ -122,7 +133,6 @@ def _find_vtb_fallback(issuer: dict) -> dict:
         "source_name": "Официальный сайт ВТБ",
         "source_page": page_url,
     }
-
 
 def discover_latest_ifrs_report(issuer: dict) -> dict:
     errors = []
