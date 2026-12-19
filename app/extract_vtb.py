@@ -1,3 +1,4 @@
+import argparse
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Extract all non-empty cells from a VTB IFRS Excel workbook."
