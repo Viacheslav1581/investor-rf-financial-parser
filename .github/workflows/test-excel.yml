@@ -1,4 +1,4 @@
-name: Test VTB Excel download
+name: Test VTB Excel download and extraction
 
 on:
   workflow_dispatch:
@@ -41,10 +41,15 @@ jobs:
       - name: Test Excel download and reading
         run: python app/test_excel.py
 
-      - name: Save test Excel
+      - name: Extract all VTB Excel sheets
+        run: python app/extract_vtb.py output/vtb_test.xlsx
+
+      - name: Save test Excel and extracted JSON
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: vtb-excel-test
-          path: output/
+          name: vtb-excel-test-and-extraction
+          path: |
+            output/vtb_test.xlsx
+            output/vtb_financial_raw.json
           if-no-files-found: ignore
